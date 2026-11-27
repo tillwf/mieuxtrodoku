@@ -550,6 +550,15 @@
 
   .overlay[hidden] { display: none; }
 
+  #answer-overlay {
+    align-items: flex-start;
+    padding-top: max(16px, env(safe-area-inset-top));
+  }
+
+  #answer-overlay .modal {
+    max-height: calc(100dvh - 32px);
+  }
+
   .modal {
     background: var(--surface);
     border-radius: 18px;
@@ -865,6 +874,19 @@
     .cell-chip { font-size: 0.65rem; }
     .summary-cards { grid-template-columns: 1fr; }
     .score-pct { font-size: 1.45rem; }
+    #answer-overlay {
+      padding: max(8px, env(safe-area-inset-top)) 10px 10px;
+    }
+    #answer-overlay .modal {
+      max-height: calc(100dvh - 18px);
+      border-radius: 14px;
+    }
+    #answer-overlay .modal-header {
+      padding: 12px 14px 10px;
+    }
+    #answer-overlay .modal-body {
+      padding: 12px 14px 14px;
+    }
   }
 </style>
 </head>
