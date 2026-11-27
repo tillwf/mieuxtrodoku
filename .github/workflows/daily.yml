@@ -1,0 +1,45 @@
+name: Daily mieuxtrodoku build
+
+on:
+  schedule:
+    # Run at 00:05 Europe/Paris in both summer (UTC+2) and winter (UTC+1)
+    - cron: "5 22 * * *"
+    - cron: "5 23 * * *"
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+    inputs:
+      date_key:
+        description: "Optional date override (YYYY-MM-DD, Europe/Paris)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build today's grid
+        run: node build.mjs ${{ inputs.date_key }}
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

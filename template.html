@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>mieuxtrodoku — __DATE_KEY__</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --surface-subtle: #f8fafc;
+    --border: #dde4ee;
+    --border-strong: #c2cddc;
+    --text: #111827;
+    --text-muted: #5b667a;
+    --accent: #003ca6;
+    --accent-soft: #e8f0fe;
+    --success: #0d8a52;
+    --success-bg: #eaf8f0;
+    --success-border: #8ad6b1;
+    --danger: #d92d20;
+    --danger-bg: #fef2f2;
+    --danger-border: #f5b4af;
+    --warning: #b45309;
+    --warning-bg: #fffbeb;
+    --radius: 14px;
+    --radius-sm: 10px;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.12);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 0 18px;
+  }
+
+  /* Header */
+  .site-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 62px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  .brand-badge {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: var(--accent);
+    color: #fff;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .btn-ghost:hover {
+    background: var(--surface-subtle);
+    border-color: var(--border-strong);
+  }
+
+  /* Main */
+  main {
+    padding: 20px 0 48px;
+  }
+
+  .page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-bottom: 14px;
+  }
+
+  .page-title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  .page-subtitle {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+
+  /* Top score & lives bar */
+  .topbar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 20px;
+  }
+
+  .score-block {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 1 1 260px;
+  }
+
+  .score-pct {
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    min-width: 82px;
+  }
+
+  .score-progress-wrap {
+    flex: 1;
+    min-width: 140px;
+  }
+
+  .score-counts {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 8px;
+    background: #e6ecf5;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), #1976d2);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  .progress-fill.is-complete {
+    background: linear-gradient(90deg, #0d8a52, #16a34a);
+  }
+
+  .lives-block {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .lives-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .mistake-dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .mistake-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--border-strong);
+    background: transparent;
+    transition: all 0.2s ease;
+  }
+
+  .mistake-dot.is-used {
+    background: var(--danger);
+    border-color: var(--danger);
+    transform: scale(1.08);
+  }
+
+  /* Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(110px, 0.88fr) repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .corner-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+  }
+
+  .corner-cell strong {
+    font-size: 0.95rem;
+    color: var(--text);
+  }
+
+  .header-cell {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text);
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    position: relative;
+  }
+
+  .header-cell:hover {
+    border-color: var(--accent);
+    background: #fbfdff;
+  }
+
+  .header-hint {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    opacity: 0.75;
+  }
+
+  .line-badges-inline {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    vertical-align: middle;
+  }
+
+  /* RATP line badges */
+  .line-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 5px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    flex-shrink: 0;
+  }
+
+  .line-badge.is-sm {
+    min-width: 18px;
+    height: 18px;
+    font-size: 0.65rem;
+    padding: 0 4px;
+  }
+
+  .line-badge.is-rer {
+    border-radius: 5px;
+    border: 1.5px solid currentColor;
+    background: #fff;
+  }
+
+  /* Playable cell */
+  .cell {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 11px 10px 10px;
+    min-height: 138px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--text);
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.15s, transform 0.12s, box-shadow 0.15s, background 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cell:hover {
+    border-color: var(--accent);
+    box-shadow: 0 4px 14px rgba(0, 60, 166, 0.1);
+    transform: translateY(-1px);
+  }
+
+  .cell.is-complete {
+    background: var(--success-bg);
+    border-color: var(--success-border);
+  }
+
+  .cell.is-ended-incomplete {
+    background: #fcfcfd;
+    border-color: var(--border-strong);
+  }
+
+  .cell.flash-success {
+    animation: pulseSuccess 0.55s ease;
+  }
+
+  .cell.flash-error {
+    animation: shakeError 0.4s ease;
+    border-color: var(--danger);
+  }
+
+  @keyframes pulseSuccess {
+    0% { box-shadow: 0 0 0 0 rgba(13, 138, 82, 0.45); }
+    100% { box-shadow: 0 0 0 12px rgba(13, 138, 82, 0); }
+  }
+
+  @keyframes shakeError {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+
+  .cell-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+    margin-bottom: 6px;
+  }
+
+  .cell-counter {
+    font-size: 0.82rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .cell.is-complete .cell-counter {
+    background: var(--success);
+    color: #fff;
+  }
+
+  .cell-pct {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cell-found-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-content: flex-start;
+    flex: 1;
+    width: 100%;
+    margin-bottom: 8px;
+  }
+
+  .cell-placeholder {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    margin: auto 0;
+    text-align: center;
+    width: 100%;
+  }
+
+  .cell-chip {
+    font-size: 0.7rem;
+    font-weight: 600;
+    background: #eef3fb;
+    color: #1e3a5f;
+    padding: 2px 6px;
+    border-radius: 6px;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cell.is-complete .cell-chip {
+    background: rgba(13, 138, 82, 0.14);
+    color: #0b5c36;
+  }
+
+  .cell-chip.is-more {
+    background: transparent;
+    color: var(--text-muted);
+    padding: 2px 4px;
+  }
+
+  .cell-bar {
+    width: 100%;
+    height: 5px;
+    background: #e5ebf3;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .cell-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  .cell.is-complete .cell-bar-fill {
+    background: var(--success);
+  }
+
+  /* Bottom bar */
+  .bottombar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .feedback {
+    flex: 1 1 260px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    min-height: 24px;
+    color: var(--text-muted);
+  }
+
+  .feedback.is-success { color: var(--success); }
+  .feedback.is-error { color: var(--danger); }
+  .feedback.is-info { color: var(--accent); }
+
+  .actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .btn {
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid transparent;
+    font-family: inherit;
+    transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #002f85; }
+
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+  .btn-secondary:hover { background: var(--surface-subtle); }
+
+  .btn-danger-outline {
+    background: var(--surface);
+    color: var(--danger);
+    border-color: var(--danger-border);
+  }
+  .btn-danger-outline:hover { background: var(--danger-bg); }
+
+  /* Modals */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+
+  .overlay[hidden] { display: none; }
+
+  .modal {
+    background: var(--surface);
+    border-radius: 18px;
+    width: 100%;
+    max-width: 540px;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-md);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .modal-header {
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .modal-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 3px;
+  }
+
+  .modal-title {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
+  .modal-subtitle {
+    margin: 4px 0 0;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+
+  .modal-close {
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    font-size: 1.15rem;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--text-muted);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-close:hover { background: #e9eff7; color: var(--text); }
+
+  .modal-body {
+    padding: 16px 20px 20px;
+    overflow-y: auto;
+  }
+
+  /* Answer modal autocomplete */
+  .modal-status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 0.84rem;
+    font-weight: 700;
+  }
+
+  .autocomplete-wrap {
+    position: relative;
+    margin-bottom: 12px;
+  }
+
+  .station-input {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 1rem;
+    font-family: inherit;
+    border: 2px solid var(--border-strong);
+    border-radius: 12px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .station-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0, 60, 166, 0.14);
+  }
+
+  .autocomplete-list {
+    margin-top: 6px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    max-height: 230px;
+    overflow-y: auto;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+  }
+
+  .autocomplete-list:empty { display: none; }
+
+  .ac-item {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid #f0f4f8;
+    padding: 9px 12px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: inherit;
+    font-size: 0.92rem;
+    color: var(--text);
+  }
+  .ac-item:last-child { border-bottom: none; }
+  .ac-item:hover, .ac-item.is-active { background: var(--accent-soft); }
+  .ac-item.is-already {
+    opacity: 0.55;
+    cursor: default;
+    background: #f8fafc;
+  }
+
+  .ac-name {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ac-meta {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .ac-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--success);
+    margin-right: 4px;
+  }
+
+  .modal-feedback {
+    min-height: 22px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .modal-feedback.is-success { color: var(--success); }
+  .modal-feedback.is-error { color: var(--danger); }
+  .modal-feedback.is-warning { color: var(--warning); }
+
+  .found-section-title {
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin: 4px 0 8px;
+  }
+
+  .station-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .station-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border-radius: 9px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    background: var(--success-bg);
+    border: 1px solid var(--success-border);
+    color: #0b5c36;
+  }
+
+  /* Solutions modal */
+  .solutions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .solution-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+  }
+
+  .solution-row.is-found {
+    background: var(--success-bg);
+    border-color: var(--success-border);
+  }
+
+  .solution-row.is-missed {
+    background: var(--danger-bg);
+    border-color: var(--danger-border);
+  }
+
+  .solution-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .solution-status {
+    font-size: 0.78rem;
+    font-weight: 800;
+    width: 20px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .solution-row.is-found .solution-status { color: var(--success); }
+  .solution-row.is-missed .solution-status { color: var(--danger); }
+
+  .solution-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Endgame modal */
+  .summary-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .stat-card {
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .stat-label {
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .stat-value {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-card.is-highlight .stat-value {
+    color: var(--accent);
+  }
+
+  .modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .rules-list {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.92rem;
+  }
+
+  @media (max-width: 680px) {
+    .grid {
+      grid-template-columns: minmax(76px, 0.78fr) repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .header-cell {
+      padding: 8px 5px;
+      font-size: 0.75rem;
+    }
+    .cell {
+      min-height: 112px;
+      padding: 8px 7px;
+    }
+    .cell-chip { font-size: 0.65rem; }
+    .summary-cards { grid-template-columns: 1fr; }
+    .score-pct { font-size: 1.45rem; }
+  }
+</style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <h1 class="brand">
+        <span>mieuxtrodoku</span>
+      </h1>
+      <div class="header-meta">
+        <span>Grille du <strong>__DATE_KEY__</strong></span>
+        <button type="button" id="rules-btn" class="btn-ghost">Règles</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="page-head">
+        <h2 class="page-title">Trouvez toutes les stations possibles</h2>
+        <p class="page-subtitle">Cliquez sur une case pour entrer des stations, ou sur une catégorie pour voir son explication.</p>
+      </div>
+
+      <section class="topbar" aria-label="Score et erreurs">
+        <div class="score-block">
+          <div id="score-pct" class="score-pct">0.0%</div>
+          <div class="score-progress-wrap">
+            <div class="score-counts">
+              <span id="score-fraction">0 / __TOTAL_ANSWERS__ stations</span>
+              <span id="cells-completed">0 / 9 cases complètes</span>
+            </div>
+            <div class="progress-track">
+              <div id="overall-progress" class="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+        <div class="lives-block">
+          <span class="lives-label">Erreurs (<span id="mistakes-count">0</span>/5)</span>
+          <div id="mistake-dots" class="mistake-dots" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <div id="grid" class="grid"></div>
+
+      <section class="bottombar">
+        <div id="feedback" class="feedback" aria-live="polite">
+          Sélectionnez une case pour commencer.
+        </div>
+        <div class="actions-row">
+          <button type="button" id="summary-btn" class="btn btn-secondary" hidden>Résumé</button>
+          <button type="button" id="restart-btn" class="btn btn-secondary">Recommencer</button>
+          <button type="button" id="abandon-btn" class="btn btn-danger-outline">Abandonner et voir les solutions</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Answer Modal -->
+  <div id="answer-overlay" class="overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="answer-modal-title">
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow">Saisir des stations</div>
+          <h3 id="answer-modal-title" class="modal-title"></h3>
+          <p id="answer-modal-subtitle" class="modal-subtitle"></p>
+        </div>
+        <button type="button" class="modal-close" data-close="answer" aria-label="Fermer">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-status-row">
+          <span id="answer-cell-progress"></span>
+          <span id="answer-lives-left"></span>
+        </div>
+        <div class="autocomplete-wrap">
+          <input
+            type="text"
+            id="station-input"
+            class="station-input"
+            placeholder="Entrez une station du métro parisien..."
+            autocomplete="off"
+          >
+          <div id="autocomplete-list" class="autocomplete-list" role="listbox"></div>
+        </div>
+        <div id="modal-feedback" class="modal-feedback" aria-live="polite"></div>
+        <div class="found-section-title">Stations trouvées dans cette case</div>
+        <div id="modal-found-pills" class="station-pills"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fact Explanation Modal -->
+  <div id="fact-overlay" class="overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="fact-modal-title">
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow">Catégorie</div>
+          <h3 id="fact-modal-title" class="modal-title"></h3>
+        </div>
+        <button type="button" class="modal-close" data-close="fact" aria-label="Fermer">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="fact-modal-desc" style="margin:0; font-size:0.95rem;"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Solutions Modal -->
+  <div id="solutions-overlay" class="overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="solutions-title">
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow">Solutions de la case</div>
+          <h3 id="solutions-title" class="modal-title"></h3>
+          <p id="solutions-subtitle" class="modal-subtitle"></p>
+        </div>
+        <button type="button" class="modal-close" data-close="solutions" aria-label="Fermer">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="solutions-list" class="solutions-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Endgame Modal -->
+  <div id="endgame-overlay" class="overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="endgame-title">
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow">Fin de partie</div>
+          <h3 id="endgame-title" class="modal-title"></h3>
+        </div>
+        <button type="button" class="modal-close" data-close="endgame" aria-label="Fermer">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="summary-cards">
+          <div class="stat-card is-highlight">
+            <span class="stat-label">Score</span>
+            <span id="endgame-pct" class="stat-value">0%</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Stations trouvées</span>
+            <span id="endgame-found" class="stat-value">0/__TOTAL_ANSWERS__</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Cases complètes</span>
+            <span id="endgame-cells" class="stat-value">0/9</span>
+          </div>
+        </div>
+        <p id="endgame-message" style="margin:0; font-size:0.92rem; color:var(--text-muted);"></p>
+        <div class="modal-actions">
+          <button type="button" id="endgame-copy-btn" class="btn btn-secondary">Copier le résultat</button>
+          <button type="button" id="endgame-solutions-btn" class="btn btn-primary">Voir les solutions</button>
+          <button type="button" id="endgame-restart-btn" class="btn btn-secondary">Recommencer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Abandon Confirm Modal -->
+  <div id="abandon-overlay" class="overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="abandon-title">
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow">Confirmation</div>
+          <h3 id="abandon-title" class="modal-title">Voulez-vous vraiment abandonner ?</h3>
+        </div>
+        <button type="button" class="modal-close" data-close="abandon" aria-label="Fermer">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0; font-size:0.93rem; color:var(--text-muted);">
+          La partie sera terminée et vous pourrez cliquer sur chaque case pour découvrir toutes les stations manquantes.
+        </p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close="abandon">Continuer à jouer</button>
+          <button type="button" id="confirm-abandon-btn" class="btn btn-danger-outline">Oui, abandonner</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div id="rules-overlay" class="overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow">Comment jouer</div>
+          <h3 id="rules-title" class="modal-title">Règles de mieuxtrodoku</h3>
+        </div>
+        <button type="button" class="modal-close" data-close="rules" aria-label="Fermer">×</button>
+      </div>
+      <div class="modal-body">
+        <ul class="rules-list">
+          <li><strong>Objectif :</strong> trouver <strong>toutes</strong> les stations du métro parisien qui correspondent à la fois à la ligne et à la colonne de chaque case (<strong>__TOTAL_ANSWERS__ réponses</strong> au total pour la grille du __DATE_KEY__).</li>
+          <li><strong>Score :</strong> votre score est le <strong>pourcentage</strong> de stations trouvées sur l'ensemble de la grille (jusqu'à <strong>100%</strong>).</li>
+          <li><strong>Cases indépendantes :</strong> une même station peut être utilisée dans plusieurs cases si elle satisfait leurs critères respectifs.</li>
+          <li><strong>Erreurs :</strong> vous avez droit à <strong>5 erreurs</strong> maximum. À la 5e erreur, la partie s'arrête et toutes les solutions sont révélées.</li>
+          <li><strong>Astuce :</strong> cliquez sur une catégorie en en-tête pour afficher sa définition exacte.</li>
+        </ul>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-primary" data-close="rules">C'est parti</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const MAX_MISTAKES = 5;
+const STORAGE_KEY = "mieuxtrodoku:__DATE_KEY__";
+
+const PUZZLE = __PUZZLE_JSON__;
+const STATIONS = __STATIONS_JSON__;
+
+const STATIONS_BY_ID = new Map(STATIONS.map((s) => [s.id, s]));
+
+const LINE_COLORS = {
+  "1":    { bg: "#FFCE00", fg: "#111827" },
+  "2":    { bg: "#0064B0", fg: "#ffffff" },
+  "3":    { bg: "#9F9825", fg: "#ffffff" },
+  "3bis": { bg: "#98D4E2", fg: "#111827" },
+  "4":    { bg: "#C04191", fg: "#ffffff" },
+  "5":    { bg: "#F28E42", fg: "#111827" },
+  "6":    { bg: "#83C491", fg: "#111827" },
+  "7":    { bg: "#F3A4BA", fg: "#111827" },
+  "7bis": { bg: "#83C491", fg: "#111827" },
+  "8":    { bg: "#CEADD2", fg: "#111827" },
+  "9":    { bg: "#D5C900", fg: "#111827" },
+  "10":   { bg: "#E3B32A", fg: "#111827" },
+  "11":   { bg: "#8D5E2A", fg: "#ffffff" },
+  "12":   { bg: "#00814F", fg: "#ffffff" },
+  "13":   { bg: "#98D4E2", fg: "#111827" },
+  "14":   { bg: "#662483", fg: "#ffffff" },
+  "A":    { bg: "#ffffff", fg: "#E3051C" },
+  "B":    { bg: "#ffffff", fg: "#5291CE" },
+  "C":    { bg: "#ffffff", fg: "#FFCE00" },
+  "D":    { bg: "#ffffff", fg: "#00814F" },
+  "E":    { bg: "#ffffff", fg: "#C04191" }
+};
+
+function normalizeText(value) {
+  return (value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]/g, " ")
+    .replace(/[^a-zA-Z0-9]+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+const INDEXED_STATIONS = STATIONS.map((s) => ({
+  ...s,
+  norm: normalizeText(s.nom)
+}));
+
+function makeInitialState() {
+  const foundByCell = {};
+  for (const key of Object.keys(PUZZLE.cells)) {
+    foundByCell[key] = [];
+  }
+  return {
+    foundByCell,
+    mistakes: 0,
+    ended: false,
+    endReason: null // "won" | "mistakes" | "abandoned"
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return makeInitialState();
+    const parsed = JSON.parse(raw);
+    const base = makeInitialState();
+    if (parsed && parsed.foundByCell) {
+      for (const key of Object.keys(base.foundByCell)) {
+        const validSet = new Set(PUZZLE.cells[key]);
+        const list = Array.isArray(parsed.foundByCell[key]) ? parsed.foundByCell[key] : [];
+        base.foundByCell[key] = [...new Set(list.filter((id) => validSet.has(id)))];
+      }
+      base.mistakes = Math.min(MAX_MISTAKES, Math.max(0, Number(parsed.mistakes) || 0));
+      base.ended = Boolean(parsed.ended);
+      base.endReason = parsed.endReason || null;
+    }
+    return base;
+  } catch {
+    return makeInitialState();
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {}
+}
+
+let state = loadState();
+let activeCellKey = null;
+let acMatches = [];
+let acIndex = 0;
+
+const dom = {
+  grid: document.getElementById("grid"),
+  scorePct: document.getElementById("score-pct"),
+  scoreFraction: document.getElementById("score-fraction"),
+  cellsCompleted: document.getElementById("cells-completed"),
+  overallProgress: document.getElementById("overall-progress"),
+  mistakesCount: document.getElementById("mistakes-count"),
+  mistakeDots: document.getElementById("mistake-dots"),
+  feedback: document.getElementById("feedback"),
+  summaryBtn: document.getElementById("summary-btn"),
+  restartBtn: document.getElementById("restart-btn"),
+  abandonBtn: document.getElementById("abandon-btn"),
+  rulesBtn: document.getElementById("rules-btn"),
+
+  answerOverlay: document.getElementById("answer-overlay"),
+  answerModalTitle: document.getElementById("answer-modal-title"),
+  answerModalSubtitle: document.getElementById("answer-modal-subtitle"),
+  answerCellProgress: document.getElementById("answer-cell-progress"),
+  answerLivesLeft: document.getElementById("answer-lives-left"),
+  stationInput: document.getElementById("station-input"),
+  autocompleteList: document.getElementById("autocomplete-list"),
+  modalFeedback: document.getElementById("modal-feedback"),
+  modalFoundPills: document.getElementById("modal-found-pills"),
+
+  factOverlay: document.getElementById("fact-overlay"),
+  factModalTitle: document.getElementById("fact-modal-title"),
+  factModalDesc: document.getElementById("fact-modal-desc"),
+
+  solutionsOverlay: document.getElementById("solutions-overlay"),
+  solutionsTitle: document.getElementById("solutions-title"),
+  solutionsSubtitle: document.getElementById("solutions-subtitle"),
+  solutionsList: document.getElementById("solutions-list"),
+
+  endgameOverlay: document.getElementById("endgame-overlay"),
+  endgameTitle: document.getElementById("endgame-title"),
+  endgamePct: document.getElementById("endgame-pct"),
+  endgameFound: document.getElementById("endgame-found"),
+  endgameCells: document.getElementById("endgame-cells"),
+  endgameMessage: document.getElementById("endgame-message"),
+  endgameCopyBtn: document.getElementById("endgame-copy-btn"),
+  endgameSolutionsBtn: document.getElementById("endgame-solutions-btn"),
+  endgameRestartBtn: document.getElementById("endgame-restart-btn"),
+
+  abandonOverlay: document.getElementById("abandon-overlay"),
+  confirmAbandonBtn: document.getElementById("confirm-abandon-btn"),
+
+  rulesOverlay: document.getElementById("rules-overlay")
+};
+
+function createLineBadge(line, small = false) {
+  const span = document.createElement("span");
+  const isRer = /^[A-E]$/.test(line);
+  span.className = "line-badge" + (small ? " is-sm" : "") + (isRer ? " is-rer" : "");
+  const c = LINE_COLORS[line] || { bg: "#334155", fg: "#fff" };
+  span.style.backgroundColor = c.bg;
+  span.style.color = c.fg;
+  if (isRer && line === "C") {
+    span.style.color = "#b48a00";
+    span.style.borderColor = "#FFCE00";
+  }
+  span.textContent = line;
+  return span;
+}
+
+function renderLabelWithIcons(container, label) {
+  container.innerHTML = "";
+  const lines = label.split("\n");
+  lines.forEach((line, idx) => {
+    const lineDiv = document.createElement("div");
+    const regex = /\[([^\]]+)\]/g;
+    let lastIndex = 0;
+    let match;
+    let hasIcons = false;
+    while ((match = regex.exec(line)) !== null) {
+      hasIcons = true;
+      if (match.index > lastIndex) {
+        lineDiv.appendChild(document.createTextNode(line.slice(lastIndex, match.index)));
+      }
+      lineDiv.appendChild(createLineBadge(match[1], false));
+      lastIndex = regex.lastIndex;
+    }
+    if (lastIndex < line.length) {
+      lineDiv.appendChild(document.createTextNode(line.slice(lastIndex)));
+    }
+    if (hasIcons) {
+      lineDiv.className = "line-badges-inline";
+    }
+    container.appendChild(lineDiv);
+  });
+}
+
+function stripIcons(label) {
+  return label.replace(/\s*\n\s*/g, " ").replace(/\[([^\]]+)\]/g, "$1").trim();
+}
+
+function getTotals() {
+  let found = 0;
+  let completedCells = 0;
+  for (const key of Object.keys(PUZZLE.cells)) {
+    const f = state.foundByCell[key].length;
+    const t = PUZZLE.cells[key].length;
+    found += f;
+    if (f >= t) completedCells += 1;
+  }
+  const pct = PUZZLE.totalAnswers > 0 ? (found / PUZZLE.totalAnswers) * 100 : 0;
+  return { found, total: PUZZLE.totalAnswers, completedCells, pct };
+}
+
+function formatPct(pct) {
+  if (pct === 0) return "0%";
+  if (pct >= 100) return "100%";
+  return pct.toFixed(1) + "%";
+}
+
+function setFeedback(text, kind = "") {
+  dom.feedback.textContent = text;
+  dom.feedback.className = "feedback" + (kind ? " is-" + kind : "");
+}
+
+function renderTopbar() {
+  const { found, total, completedCells, pct } = getTotals();
+  dom.scorePct.textContent = formatPct(pct);
+  dom.scoreFraction.textContent = `${found} / ${total} stations`;
+  dom.cellsCompleted.textContent = `${completedCells} / 9 cases complètes`;
+  dom.overallProgress.style.width = `${pct}%`;
+  dom.overallProgress.classList.toggle("is-complete", found >= total);
+
+  dom.mistakesCount.textContent = String(state.mistakes);
+  dom.mistakeDots.innerHTML = "";
+  for (let i = 0; i < MAX_MISTAKES; i += 1) {
+    const dot = document.createElement("span");
+    dot.className = "mistake-dot" + (i < state.mistakes ? " is-used" : "");
+    dom.mistakeDots.appendChild(dot);
+  }
+
+  dom.abandonBtn.hidden = state.ended;
+  dom.summaryBtn.hidden = !state.ended;
+}
+
+function renderGrid() {
+  dom.grid.innerHTML = "";
+
+  const corner = document.createElement("div");
+  corner.className = "corner-cell";
+  corner.innerHTML = `<strong>${PUZZLE.totalAnswers}</strong><span>réponses</span>`;
+  dom.grid.appendChild(corner);
+
+  for (const col of PUZZLE.columns) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "header-cell";
+    const titleWrap = document.createElement("div");
+    renderLabelWithIcons(titleWrap, col.label);
+    btn.append(titleWrap);
+    btn.addEventListener("click", () => openFactModal(col));
+    dom.grid.appendChild(btn);
+  }
+
+  for (const row of PUZZLE.rows) {
+    const rowBtn = document.createElement("button");
+    rowBtn.type = "button";
+    rowBtn.className = "header-cell";
+    const titleWrap = document.createElement("div");
+    renderLabelWithIcons(titleWrap, row.label);
+    rowBtn.append(titleWrap);
+    rowBtn.addEventListener("click", () => openFactModal(row));
+    dom.grid.appendChild(rowBtn);
+
+    for (const col of PUZZLE.columns) {
+      const key = `${row.id}::${col.id}`;
+      const foundIds = state.foundByCell[key];
+      const total = PUZZLE.cells[key].length;
+      const pct = total > 0 ? Math.round((foundIds.length / total) * 100) : 0;
+      const isComplete = foundIds.length >= total;
+
+      const cell = document.createElement("button");
+      cell.type = "button";
+      cell.className = "cell"
+        + (isComplete ? " is-complete" : "")
+        + (state.ended && !isComplete ? " is-ended-incomplete" : "");
+      cell.dataset.key = key;
+
+      const top = document.createElement("div");
+      top.className = "cell-top";
+      const counter = document.createElement("span");
+      counter.className = "cell-counter";
+      counter.textContent = isComplete ? `✓ ${foundIds.length}/${total}` : `${foundIds.length}/${total}`;
+      const pctSpan = document.createElement("span");
+      pctSpan.className = "cell-pct";
+      pctSpan.textContent = state.ended ? "Voir →" : `${pct}%`;
+      top.append(counter, pctSpan);
+
+      const list = document.createElement("div");
+      list.className = "cell-found-list";
+      if (foundIds.length === 0) {
+        if (state.ended) {
+          const ph = document.createElement("div");
+          ph.className = "cell-placeholder";
+          ph.textContent = "Voir les solutions";
+          list.appendChild(ph);
+        }
+      } else {
+        const MAX_CHIPS = 4;
+        const shown = foundIds.slice(-MAX_CHIPS);
+        for (const id of shown) {
+          const st = STATIONS_BY_ID.get(id);
+          if (!st) continue;
+          const chip = document.createElement("span");
+          chip.className = "cell-chip";
+          chip.textContent = st.nom;
+          list.appendChild(chip);
+        }
+        if (foundIds.length > MAX_CHIPS) {
+          const more = document.createElement("span");
+          more.className = "cell-chip is-more";
+          more.textContent = `+${foundIds.length - MAX_CHIPS}`;
+          list.appendChild(more);
+        }
+      }
+
+      const bar = document.createElement("div");
+      bar.className = "cell-bar";
+      const barFill = document.createElement("div");
+      barFill.className = "cell-bar-fill";
+      barFill.style.width = `${pct}%`;
+      bar.appendChild(barFill);
+
+      cell.append(top, list, bar);
+      cell.addEventListener("click", () => {
+        if (state.ended) {
+          openSolutionsModal(row, col);
+        } else {
+          openAnswerModal(row, col);
+        }
+      });
+
+      dom.grid.appendChild(cell);
+    }
+  }
+}
+
+function getRowColByKey(key) {
+  const [rowId, colId] = key.split("::");
+  return {
+    row: PUZZLE.rows.find((r) => r.id === rowId),
+    col: PUZZLE.columns.find((c) => c.id === colId)
+  };
+}
+
+function closeAllModals() {
+  dom.answerOverlay.hidden = true;
+  dom.factOverlay.hidden = true;
+  dom.solutionsOverlay.hidden = true;
+  dom.endgameOverlay.hidden = true;
+  dom.abandonOverlay.hidden = true;
+  dom.rulesOverlay.hidden = true;
+  activeCellKey = null;
+}
+
+function openFactModal(rule) {
+  closeAllModals();
+  dom.factModalTitle.textContent = stripIcons(rule.label);
+  dom.factModalDesc.textContent = rule.description;
+  dom.factOverlay.hidden = false;
+}
+
+function openAnswerModal(row, col) {
+  closeAllModals();
+  activeCellKey = `${row.id}::${col.id}`;
+  dom.answerModalTitle.textContent = `${stripIcons(row.label)}  ×  ${stripIcons(col.label)}`;
+  dom.answerModalSubtitle.textContent = "Enchaînez vos réponses pour compléter cette case.";
+  dom.stationInput.value = "";
+  dom.autocompleteList.innerHTML = "";
+  dom.modalFeedback.textContent = "";
+  dom.modalFeedback.className = "modal-feedback";
+  refreshAnswerModalState();
+  dom.answerOverlay.hidden = false;
+  setTimeout(() => dom.stationInput.focus(), 20);
+}
+
+function refreshAnswerModalState() {
+  if (!activeCellKey) return;
+  const foundIds = state.foundByCell[activeCellKey];
+  const total = PUZZLE.cells[activeCellKey].length;
+  const remainingLives = MAX_MISTAKES - state.mistakes;
+  dom.answerCellProgress.textContent = `Case : ${foundIds.length} / ${total} trouvées`;
+  dom.answerLivesLeft.textContent = `Erreurs restantes : ${remainingLives}`;
+
+  dom.modalFoundPills.innerHTML = "";
+  if (foundIds.length === 0) {
+    const empty = document.createElement("span");
+    empty.style.cssText = "font-size:0.84rem; color:var(--text-muted);";
+    empty.textContent = "Aucune station trouvée pour le moment.";
+    dom.modalFoundPills.appendChild(empty);
+  } else {
+    const sorted = foundIds
+      .map((id) => STATIONS_BY_ID.get(id))
+      .filter(Boolean)
+      .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+    for (const st of sorted) {
+      const pill = document.createElement("span");
+      pill.className = "station-pill";
+      pill.appendChild(document.createTextNode(st.nom));
+      for (const line of st.metro) {
+        pill.appendChild(createLineBadge(line, true));
+      }
+      dom.modalFoundPills.appendChild(pill);
+    }
+  }
+}
+
+function searchStations(query) {
+  const norm = normalizeText(query);
+  if (!norm) return [];
+  const starts = [];
+  const includes = [];
+  for (const st of INDEXED_STATIONS) {
+    if (st.norm.startsWith(norm)) {
+      starts.push(st);
+    } else if (st.norm.includes(norm)) {
+      includes.push(st);
+    }
+  }
+  return [...starts, ...includes].slice(0, 10);
+}
+
+function renderAutocomplete() {
+  if (!activeCellKey) return;
+  const query = dom.stationInput.value;
+  acMatches = searchStations(query);
+  acIndex = 0;
+  dom.autocompleteList.innerHTML = "";
+  const alreadySet = new Set(state.foundByCell[activeCellKey]);
+
+  acMatches.forEach((st, idx) => {
+    const isAlready = alreadySet.has(st.id);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ac-item" + (idx === acIndex ? " is-active" : "") + (isAlready ? " is-already" : "");
+    btn.setAttribute("role", "option");
+
+    const name = document.createElement("span");
+    name.className = "ac-name";
+    name.textContent = st.nom;
+
+    const meta = document.createElement("span");
+    meta.className = "ac-meta";
+    if (isAlready) {
+      const tag = document.createElement("span");
+      tag.className = "ac-tag";
+      tag.textContent = "Déjà trouvée";
+      meta.appendChild(tag);
+    }
+
+    btn.append(name, meta);
+    btn.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      if (!isAlready) submitStation(st);
+    });
+    dom.autocompleteList.appendChild(btn);
+  });
+}
+
+function updateActiveAcItem() {
+  const items = dom.autocompleteList.querySelectorAll(".ac-item");
+  items.forEach((el, idx) => {
+    el.classList.toggle("is-active", idx === acIndex);
+    if (idx === acIndex) el.scrollIntoView({ block: "nearest" });
+  });
+}
+
+function flashCell(key, cls) {
+  const el = dom.grid.querySelector(`.cell[data-key="${key}"]`);
+  if (!el) return;
+  el.classList.remove("flash-success", "flash-error");
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+
+function submitStation(station) {
+  if (!activeCellKey || state.ended) return;
+  const foundIds = state.foundByCell[activeCellKey];
+  const validIds = PUZZLE.cells[activeCellKey];
+
+  if (foundIds.includes(station.id)) {
+    dom.modalFeedback.textContent = `${station.nom} a déjà été trouvée dans cette case.`;
+    dom.modalFeedback.className = "modal-feedback is-warning";
+    dom.stationInput.value = "";
+    dom.autocompleteList.innerHTML = "";
+    return;
+  }
+
+  const key = activeCellKey;
+  if (validIds.includes(station.id)) {
+    foundIds.push(station.id);
+    saveState();
+    renderTopbar();
+    renderGrid();
+    flashCell(key, "flash-success");
+
+    const cellDone = foundIds.length >= validIds.length;
+    const { found, total } = getTotals();
+
+    dom.stationInput.value = "";
+    dom.autocompleteList.innerHTML = "";
+    refreshAnswerModalState();
+
+    if (found >= total) {
+      endGame("won");
+      return;
+    }
+
+    if (cellDone) {
+      setFeedback(`Bravo ! Case complétée (${foundIds.length}/${validIds.length}) avec ${station.nom}.`, "success");
+      closeAllModals();
+    } else {
+      dom.modalFeedback.textContent = `✓ ${station.nom} — bonne réponse ! (${foundIds.length}/${validIds.length})`;
+      dom.modalFeedback.className = "modal-feedback is-success";
+      setFeedback(`✓ ${station.nom} ajoutée.`, "success");
+      dom.stationInput.focus();
+    }
+  } else {
+    state.mistakes += 1;
+    saveState();
+    renderTopbar();
+    flashCell(key, "flash-error");
+    dom.stationInput.value = "";
+    dom.autocompleteList.innerHTML = "";
+
+    if (state.mistakes >= MAX_MISTAKES) {
+      setFeedback(`✗ ${station.nom} ne correspond pas. 5 erreurs atteintes — partie terminée.`, "error");
+      endGame("mistakes");
+      return;
+    }
+
+    const left = MAX_MISTAKES - state.mistakes;
+    dom.modalFeedback.textContent = `✗ ${station.nom} ne correspond pas à cette case (${left} erreur${left > 1 ? "s" : ""} restante${left > 1 ? "s" : ""}).`;
+    dom.modalFeedback.className = "modal-feedback is-error";
+    setFeedback(`✗ ${station.nom} ne correspond pas à cette case.`, "error");
+    refreshAnswerModalState();
+    dom.stationInput.focus();
+  }
+}
+
+function endGame(reason) {
+  state.ended = true;
+  state.endReason = reason;
+  saveState();
+  closeAllModals();
+  renderTopbar();
+  renderGrid();
+  openEndgameModal();
+}
+
+function openEndgameModal() {
+  const { found, total, completedCells, pct } = getTotals();
+  dom.endgamePct.textContent = formatPct(pct);
+  dom.endgameFound.textContent = `${found}/${total}`;
+  dom.endgameCells.textContent = `${completedCells}/9`;
+
+  if (state.endReason === "won") {
+    dom.endgameTitle.textContent = "Score parfait — 100% !";
+    dom.endgameMessage.textContent = `Incroyable ! Vous avez trouvé les ${total} stations possibles de la grille du ${PUZZLE.dateKey} avec ${state.mistakes} erreur${state.mistakes > 1 ? "s" : ""}.`;
+  } else if (state.endReason === "mistakes") {
+    dom.endgameTitle.textContent = "Partie terminée (5 erreurs)";
+    dom.endgameMessage.textContent = `Vous avez trouvé ${found} stations sur ${total} (${formatPct(pct)}). Cliquez sur les cases de la grille pour consulter toutes les réponses manquantes.`;
+  } else {
+    dom.endgameTitle.textContent = "Partie abandonnée";
+    dom.endgameMessage.textContent = `Vous avez trouvé ${found} stations sur ${total} (${formatPct(pct)}). Cliquez sur n'importe quelle case pour découvrir toutes les solutions.`;
+  }
+
+  dom.endgameOverlay.hidden = false;
+}
+
+function openSolutionsModal(row, col) {
+  closeAllModals();
+  const key = `${row.id}::${col.id}`;
+  const validIds = PUZZLE.cells[key];
+  const foundSet = new Set(state.foundByCell[key]);
+
+  dom.solutionsTitle.textContent = `${stripIcons(row.label)}  ×  ${stripIcons(col.label)}`;
+  dom.solutionsSubtitle.textContent = `${foundSet.size} / ${validIds.length} stations trouvées`;
+  dom.solutionsList.innerHTML = "";
+
+  const sortedStations = validIds
+    .map((id) => STATIONS_BY_ID.get(id))
+    .filter(Boolean)
+    .sort((a, b) => {
+      const aFound = foundSet.has(a.id) ? 0 : 1;
+      const bFound = foundSet.has(b.id) ? 0 : 1;
+      if (aFound !== bFound) return aFound - bFound;
+      return a.nom.localeCompare(b.nom, "fr");
+    });
+
+  for (const st of sortedStations) {
+    const isFound = foundSet.has(st.id);
+    const rowEl = document.createElement("div");
+    rowEl.className = "solution-row " + (isFound ? "is-found" : "is-missed");
+
+    const left = document.createElement("div");
+    left.className = "solution-left";
+    const status = document.createElement("span");
+    status.className = "solution-status";
+    status.textContent = isFound ? "✓" : "✗";
+    const name = document.createElement("span");
+    name.className = "solution-name";
+    name.textContent = st.nom;
+    left.append(status, name);
+
+    const badges = document.createElement("div");
+    badges.className = "ac-meta";
+    for (const l of st.metro) badges.appendChild(createLineBadge(l, true));
+    for (const r of st.rer) badges.appendChild(createLineBadge(r, true));
+
+    rowEl.append(left, badges);
+    dom.solutionsList.appendChild(rowEl);
+  }
+
+  dom.solutionsOverlay.hidden = false;
+}
+
+function buildShareText() {
+  const { found, total, pct } = getTotals();
+  const lines = [
+    `mieuxtrodoku — ${PUZZLE.dateKey}`,
+    `Score : ${formatPct(pct)} (${found}/${total} stations · ${state.mistakes}/5 erreurs)`,
+    ""
+  ];
+  for (const row of PUZZLE.rows) {
+    const rowEmojis = PUZZLE.columns.map((col) => {
+      const key = `${row.id}::${col.id}`;
+      const f = state.foundByCell[key].length;
+      const t = PUZZLE.cells[key].length;
+      if (f >= t) return "🟩";
+      if (f >= t * 0.5) return "🟨";
+      if (f > 0) return "🟧";
+      return "⬜";
+    });
+    lines.push(rowEmojis.join(""));
+  }
+  return lines.join("\n");
+}
+
+function resetGame() {
+  state = makeInitialState();
+  saveState();
+  closeAllModals();
+  renderTopbar();
+  renderGrid();
+  setFeedback("Nouvelle partie ! Sélectionnez une case pour commencer.", "info");
+}
+
+// Event bindings
+dom.stationInput.addEventListener("input", renderAutocomplete);
+
+dom.stationInput.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowDown") {
+    if (acMatches.length > 0) {
+      e.preventDefault();
+      acIndex = (acIndex + 1) % acMatches.length;
+      updateActiveAcItem();
+    }
+  } else if (e.key === "ArrowUp") {
+    if (acMatches.length > 0) {
+      e.preventDefault();
+      acIndex = (acIndex - 1 + acMatches.length) % acMatches.length;
+      updateActiveAcItem();
+    }
+  } else if (e.key === "Enter") {
+    e.preventDefault();
+    if (acMatches.length > 0) {
+      submitStation(acMatches[acIndex]);
+    } else {
+      const norm = normalizeText(dom.stationInput.value);
+      const exact = INDEXED_STATIONS.find((s) => s.norm === norm);
+      if (exact) {
+        submitStation(exact);
+      } else if (norm) {
+        dom.modalFeedback.textContent = "Station introuvable. Choisissez une station dans la liste.";
+        dom.modalFeedback.className = "modal-feedback is-warning";
+      }
+    }
+  } else if (e.key === "Escape") {
+    closeAllModals();
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeAllModals();
+});
+
+document.querySelectorAll("[data-close]").forEach((btn) => {
+  btn.addEventListener("click", closeAllModals);
+});
+
+[
+  dom.answerOverlay,
+  dom.factOverlay,
+  dom.solutionsOverlay,
+  dom.endgameOverlay,
+  dom.abandonOverlay,
+  dom.rulesOverlay
+].forEach((overlay) => {
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) closeAllModals();
+  });
+});
+
+dom.rulesBtn.addEventListener("click", () => {
+  closeAllModals();
+  dom.rulesOverlay.hidden = false;
+});
+
+dom.abandonBtn.addEventListener("click", () => {
+  closeAllModals();
+  dom.abandonOverlay.hidden = false;
+});
+
+dom.confirmAbandonBtn.addEventListener("click", () => {
+  endGame("abandoned");
+});
+
+dom.summaryBtn.addEventListener("click", () => {
+  openEndgameModal();
+});
+
+dom.restartBtn.addEventListener("click", resetGame);
+dom.endgameRestartBtn.addEventListener("click", resetGame);
+dom.endgameSolutionsBtn.addEventListener("click", () => {
+  closeAllModals();
+  setFeedback("Cliquez sur n'importe quelle case pour voir toutes les solutions.", "info");
+});
+
+dom.endgameCopyBtn.addEventListener("click", async () => {
+  const text = buildShareText();
+  try {
+    await navigator.clipboard.writeText(text);
+    dom.endgameCopyBtn.textContent = "Copié !";
+    setTimeout(() => { dom.endgameCopyBtn.textContent = "Copier le résultat"; }, 1800);
+  } catch {
+    prompt("Copiez votre résultat :", text);
+  }
+});
+
+// Initial render
+renderTopbar();
+renderGrid();
+if (state.ended) {
+  setFeedback("Partie terminée — cliquez sur les cases pour consulter toutes les solutions.", "info");
+}
+</script>
+</body>
+</html>
