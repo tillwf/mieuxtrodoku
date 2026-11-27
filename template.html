@@ -1487,7 +1487,11 @@ function searchStations(query) {
       includes.push(st);
     }
   }
-  return [...starts, ...includes].slice(0, 10);
+  const allMatches = [...starts, ...includes];
+  if (norm.length < 3 && allMatches.length >= 10) {
+    return [];
+  }
+  return allMatches.slice(0, 10);
 }
 
 function renderAutocomplete() {
