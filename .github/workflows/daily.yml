@@ -2,9 +2,12 @@ name: Daily mieuxtrodoku build
 
 on:
   schedule:
-    # Run at 00:05 Europe/Paris in both summer (UTC+2) and winter (UTC+1)
-    - cron: "5 22 * * *"
-    - cron: "5 23 * * *"
+    # Off-peak minutes to avoid GitHub Actions top-of-hour queue congestion/drops.
+    # Covers 00:17 Europe/Paris in summer (UTC+2) and winter (UTC+1), plus morning safety nets.
+    - cron: "17 22 * * *"
+    - cron: "17 23 * * *"
+    - cron: "37 4 * * *"
+    - cron: "37 6 * * *"
   push:
     branches: ["main"]
   workflow_dispatch:
