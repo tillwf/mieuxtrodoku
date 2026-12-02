@@ -78,10 +78,23 @@ async function main() {
       throw new Error(`Could not create daily game for ${dateKey}`);
     }
 
+    const metroLineOrder = (line) => {
+      const m = /^(\d+)(.*)$/.exec(line);
+      if (!m) return [999, line];
+      return [Number(m[1]), m[2]];
+    };
+
     const compactStations = stations
       .map((s) => {
-        const metro = s.corresp_metro || [];
-        const rer = (s.corresp_metro_RER || []).filter((l) => /^[A-E]$/.test(l));
+        const allLines = [...new Set([...(s.corresp_metro || []), ...(s.corresp_metro_RER || [])])];
+        const metro = allLines
+          .filter((l) => !/^[A-E]$/.test(l))
+          .sort((a, b) => {
+            const [na, sa] = metroLineOrder(a);
+            const [nb, sb] = metroLineOrder(b);
+            return na !== nb ? na - nb : sa.localeCompare(sb);
+          });
+        const rer = allLines.filter((l) => /^[A-E]$/.test(l)).sort();
         return { id: s.id, nom: s.nom, metro, rer };
       })
       .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
