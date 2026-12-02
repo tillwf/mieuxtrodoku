@@ -114,7 +114,16 @@ async function main() {
       .replace("__STATIONS_JSON__", JSON.stringify(compactStations));
 
     const distDir = path.resolve("dist");
-    fs.mkdirSync(distDir, { recursive: true });
+    const upstreamJsDir = path.join(distDir, "upstream", "js");
+    const upstreamDataDir = path.join(distDir, "upstream", "data");
+    fs.mkdirSync(upstreamJsDir, { recursive: true });
+    fs.mkdirSync(upstreamDataDir, { recursive: true });
+
+    for (const file of jsFiles) {
+      fs.copyFileSync(path.join(jsDir, file), path.join(upstreamJsDir, file));
+    }
+    fs.writeFileSync(path.join(upstreamDataDir, "stations.json"), JSON.stringify(rawStations), "utf8");
+
     const outPath = path.join(distDir, "index.html");
     fs.writeFileSync(outPath, html, "utf8");
 

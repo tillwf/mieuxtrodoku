@@ -1024,7 +1024,7 @@
         <span>mieuxtrodoku</span>
       </h1>
       <div class="header-meta">
-        <span>Grille du <strong>__DATE_KEY__</strong></span>
+        <span>Grille du <strong id="puzzle-date">__DATE_KEY__</strong></span>
         <button type="button" id="rules-btn" class="btn-ghost">Règles</button>
       </div>
     </div>
@@ -1256,7 +1256,7 @@
       </div>
       <div class="modal-body">
         <ul class="rules-list">
-          <li><strong>Objectif :</strong> trouver <strong>toutes</strong> les stations du métro parisien qui correspondent à la fois à la ligne et à la colonne de chaque case (<strong>__TOTAL_ANSWERS__ réponses</strong> au total pour la grille du __DATE_KEY__).</li>
+          <li><strong>Objectif :</strong> trouver <strong>toutes</strong> les stations du métro parisien qui correspondent à la fois à la ligne et à la colonne de chaque case (<strong id="rules-total-answers">__TOTAL_ANSWERS__ réponses</strong> au total pour la grille du <span id="rules-date">__DATE_KEY__</span>).</li>
           <li><strong>Score :</strong> votre score est le <strong>pourcentage</strong> de stations trouvées sur l'ensemble de la grille (jusqu'à <strong>100%</strong>).</li>
           <li><strong>Cases indépendantes :</strong> une même station peut être utilisée dans plusieurs cases si elle satisfait leurs critères respectifs.</li>
           <li><strong>Erreurs :</strong> vous avez droit à <strong>5 erreurs</strong> maximum. À la 5e erreur, la partie s'arrête et toutes les solutions sont révélées.</li>
@@ -1271,9 +1271,9 @@
 
 <script>
 const MAX_MISTAKES = 5;
-const STORAGE_KEY = "mieuxtrodoku:__DATE_KEY__";
+let STORAGE_KEY = "mieuxtrodoku:__DATE_KEY__";
 
-const PUZZLE = __PUZZLE_JSON__;
+let PUZZLE = __PUZZLE_JSON__;
 const STATIONS = __STATIONS_JSON__;
 
 const STATIONS_BY_ID = new Map(STATIONS.map((s) => [s.id, s]));
@@ -1364,6 +1364,9 @@ let acMatches = [];
 let acIndex = 0;
 
 const dom = {
+  puzzleDate: document.getElementById("puzzle-date"),
+  rulesTotalAnswers: document.getElementById("rules-total-answers"),
+  rulesDate: document.getElementById("rules-date"),
   grid: document.getElementById("grid"),
   scorePct: document.getElementById("score-pct"),
   scoreFraction: document.getElementById("score-fraction"),
@@ -2011,12 +2014,130 @@ dom.endgameCopyBtn.addEventListener("click", async () => {
   }
 });
 
-// Initial render
-renderTopbar();
-renderGrid();
-if (state.ended) {
-  setFeedback("Partie terminée — cliquez sur les cases pour consulter toutes les solutions.", "info");
+function getParisDateKey(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Paris",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(date);
+  const year = parts.find((p) => p.type === "year")?.value || "";
+  const month = parts.find((p) => p.type === "month")?.value || "";
+  const day = parts.find((p) => p.type === "day")?.value || "";
+  return `${year}-${month}-${day}`;
 }
+
+function sameGridLayout(a, b) {
+  if (!a || !b || a.dateKey !== b.dateKey) return false;
+  const aRows = a.rows.map((r) => r.id).join(",");
+  const bRows = b.rows.map((r) => r.id).join(",");
+  const aCols = a.columns.map((c) => c.id).join(",");
+  const bCols = b.columns.map((c) => c.id).join(",");
+  return aRows === bRows && aCols === bCols;
+}
+
+function applyPuzzle(nextPuzzle) {
+  PUZZLE = nextPuzzle;
+  STORAGE_KEY = `mieuxtrodoku:${PUZZLE.dateKey}`;
+  document.title = `mieuxtrodoku — ${PUZZLE.dateKey}`;
+  if (dom.puzzleDate) dom.puzzleDate.textContent = PUZZLE.dateKey;
+  if (dom.rulesTotalAnswers) dom.rulesTotalAnswers.textContent = `${PUZZLE.totalAnswers} réponses`;
+  if (dom.rulesDate) dom.rulesDate.textContent = PUZZLE.dateKey;
+
+  state = loadState();
+  activeCellKey = null;
+  closeAllModals();
+  renderTopbar();
+  renderGrid();
+  if (state.ended) {
+    setFeedback("Partie terminée — cliquez sur les cases pour consulter toutes les solutions.", "info");
+  } else {
+    setFeedback("Sélectionnez une case pour commencer.", "");
+  }
+}
+
+async function loadLivePuzzle(dateKey) {
+  const [configMod, dataMod, gameMod, publishedMod, stationsRes] = await Promise.all([
+    import("./upstream/js/config.js"),
+    import("./upstream/js/data.js"),
+    import("./upstream/js/game.js"),
+    import("./upstream/js/published-grids.js"),
+    fetch("./upstream/data/stations.json")
+  ]);
+
+  if (!stationsRes.ok) {
+    throw new Error(`Failed to load stations.json: ${stationsRes.status}`);
+  }
+  const rawStations = await stationsRes.json();
+  const stations = dataMod.normalizeStationsData(rawStations);
+  const published = await publishedMod.fetchPublishedDailyGrid(dateKey);
+
+  const game = gameMod.createDailyGame(
+    stations,
+    configMod.FACT_DEFINITIONS,
+    dateKey,
+    published
+      ? {
+          rowIds: published.rowIds,
+          columnIds: published.columnIds
+        }
+      : {}
+  );
+
+  if (!game) {
+    throw new Error(`Could not create daily game for ${dateKey}`);
+  }
+
+  const cells = {};
+  let totalAnswers = 0;
+  for (const row of game.rows) {
+    for (const col of game.columns) {
+      const possible = gameMod.getPossibleStationsForCell(stations, row, col).map((s) => s.id);
+      cells[`${row.id}::${col.id}`] = possible;
+      totalAnswers += possible.length;
+    }
+  }
+
+  return {
+    dateKey,
+    source: PUZZLE.source,
+    totalAnswers,
+    rows: game.rows.map((r) => ({ id: r.id, label: r.label, description: r.description })),
+    columns: game.columns.map((c) => ({ id: c.id, label: c.label, description: c.description })),
+    cells
+  };
+}
+
+async function initPuzzle() {
+  const todayDateKey = getParisDateKey();
+  if (todayDateKey === PUZZLE.dateKey) {
+    applyPuzzle(PUZZLE);
+    // Quietly refresh in case the published grid was added or edited after the static build.
+    try {
+      const live = await loadLivePuzzle(todayDateKey);
+      if (!sameGridLayout(PUZZLE, live)) {
+        applyPuzzle(live);
+      }
+    } catch {
+      // Static build is already rendered.
+    }
+    return;
+  }
+
+  // Static build is from an older date (e.g. delayed/dropped CI cron): load today's puzzle live.
+  document.title = `mieuxtrodoku — ${todayDateKey}`;
+  if (dom.puzzleDate) dom.puzzleDate.textContent = todayDateKey;
+  setFeedback(`Chargement de la grille du ${todayDateKey}…`, "info");
+
+  try {
+    const live = await loadLivePuzzle(todayDateKey);
+    applyPuzzle(live);
+  } catch {
+    applyPuzzle(PUZZLE);
+  }
+}
+
+initPuzzle();
 </script>
 </body>
 </html>
